@@ -1,0 +1,51 @@
+{
+  "name": "rapier-typescript",
+  "version": "0.1.0",
+  "description": "Simulate fixed-orientation 3D rigid bodies, collisions, friction and impulses in Node.js or a browser.",
+  "type": "module",
+  "sideEffects": false,
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "examples",
+    "README.md",
+    "LICENSE",
+    "reference/README.md"
+  ],
+  "keywords": [
+    "3d",
+    "physics",
+    "rigid-body",
+    "collision",
+    "typescript",
+    "rapier"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json",
+    "test": "npm run build && npm run typecheck && node --test test/*.test.mjs",
+    "demo": "npm run build && node examples/crates.mjs",
+    "test:reference": "npm run build && node reference/compare.mjs",
+    "test:package": "npm run build && node scripts/package.mjs",
+    "prepack": "npm run build",
+    "format": "prettier --write src test examples scripts reference/*.mjs package.json tsconfig*.json"
+  },
+  "devDependencies": {
+    "@dimforge/rapier3d-compat": ">=0.14",
+    "esbuild": ">=0.21",
+    "prettier": ">=3",
+    "typescript": ">=5.9"
+  }
+}
