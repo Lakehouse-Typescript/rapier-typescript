@@ -96,7 +96,7 @@ Friction defaults to 0.5. Restitution runs from 0 for an inelastic contact to 1 
 
 Use `new PhysicsWorld({ timestep: 1 / 120, iterations: 24, maxSubsteps: 64 })` for a smaller simulation interval, more passes through contact constraints and a larger allowance for fast motion.
 
-The solver checks dynamic bodies against enabled neighbors. It uses axis-aligned bounds to reject distant pairs, face projections for yawed boxes and nearest points for sphere contacts. Each fixed step subdivides motion according to speed and the smallest moving half extent, up to `maxSubsteps` (default 32). Choose a timestep and cap that keep individual travel below half the smallest moving radius or half extent. This is a discrete collision solver.
+The solver checks dynamic bodies against enabled neighbors. It uses axis-aligned bounds to reject distant pairs, face projections for yawed boxes and nearest points for sphere contacts. For large groups of moving bodies, a sweep along the widest axis prunes distant pairs while preserving the solver’s contact order. Each fixed step subdivides motion according to speed and the smallest moving half extent, up to `maxSubsteps` (default 32). Choose a timestep and cap that keep individual travel below half the smallest moving radius or half extent. This is a discrete collision solver.
 
 Sequential impulses resolve normal velocity and sliding friction. The solver carries support impulses across frames, estimates remaining flight time after a rebound, and corrects overlap separately from velocity. Increase `iterations` from the default of 16 for taller stacks or large mass differences.
 

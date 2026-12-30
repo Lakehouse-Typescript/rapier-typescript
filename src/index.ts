@@ -1,5 +1,5 @@
 import { RigidBody, checkVector, positive, validateState, type BodyOptions, type Vec3 } from "./body.js"
-import { Frame, collide } from "./collision.js"
+import { Frame, Sweep, collide } from "./collision.js"
 import { rayQuery, type RayHit, type RayOptions } from "./ray.js"
 export { RigidBody, type BodyOptions, type BodyType, type Shape, type Vec3 } from "./body.js"
 export type { RayHit, RayOptions }
@@ -59,6 +59,7 @@ class Constraint {
     readonly normal: Vec3,
     readonly penetration: number,
     readonly key: number,
+    readonly order: number,
     gravity: Vec3,
     readonly dt: number,
   ) {
@@ -204,6 +205,10 @@ export class PhysicsWorld {
       if (body.type !== "fixed") extent = Math.min(extent, frame.extent)
       frames.push(frame)
     }
+    const sweep =
+      frames.length >= 96 && dynamic.length >= Math.max(16, frames.length / 16)
+        ? new Sweep(frames)
+        : undefined
     const g = Math.hypot(...this.gravity)
     for (let i = 0; i < steps; i++) {
       let maxSpeed = 0
@@ -223,26 +228,27 @@ export class PhysicsWorld {
           }
         }
         const constraints: Constraint[] = []
-        for (const x of dynamic) {
-          for (let y = 0; y < frames.length; y++) {
-            if (x === y || (y < x && frames[y].body.type === "dynamic")) continue
-            const low = Math.min(x, y),
-              high = Math.max(x, y)
-            const a = frames[low],
-              b = frames[high]
-            const hit = collide(a, b)
-            if (hit)
-              constraints.push(
-                new Constraint(
-                  a.body,
-                  b.body,
-                  hit.normal,
-                  hit.penetration,
-                  low * frames.length + high,
-                  this.gravity,
-                  dt,
-                ),
-              )
+        const consider = (low: number, high: number) => {
+          const a = frames[low],
+            b = frames[high]
+          const hit = collide(a, b)
+          if (!hit) return
+          // Preserve dynamic-body order, then neighbor order, for sequential impulses.
+          const key = low * frames.length + high
+          const order = a.body.type === "dynamic" ? key : high * frames.length + low
+          constraints.push(
+            new Constraint(a.body, b.body, hit.normal, hit.penetration, key, order, this.gravity, dt),
+          )
+        }
+        if (sweep) {
+          sweep.run(consider)
+          constraints.sort((a, b) => a.order - b.order)
+        } else {
+          for (const x of dynamic) {
+            for (let y = 0; y < frames.length; y++) {
+              if (x === y || (y < x && frames[y].body.type === "dynamic")) continue
+              consider(Math.min(x, y), Math.max(x, y))
+            }
           }
         }
         for (const c of constraints) c.warmStart(this.supports.get(c.key))

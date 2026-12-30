@@ -296,3 +296,59 @@ test("elastic rebounds preserve potential plus kinetic energy over repeated impa
     near(ball.position[2] + ball.velocity[2] ** 2 / (2 * 9.81), 2.5, 1e-9)
   }
 })
+
+test("large scenes keep the same ordered contacts and impulses as isolated groups", () => {
+  function setup(padded, axis) {
+    const world = new PhysicsWorld({ timestep: 1 / 60, iterations: 8 })
+    world.createBody({ shape: cube, position: [0, 0, 1.5] })
+    floor(world)
+    world.createBody({ shape: cube, position: [0, 0, 0.5] })
+    world.createBody({
+      type: "kinematic",
+      shape: box(0.1, 1, 2),
+      position: [-2, 0, 1],
+      velocity: [1.5, 0, 0],
+    })
+    world.createBody({ shape: sphere(0.3), position: [1, 0, 0.3], velocity: [-1, 0, 0] })
+    world.createBody({ shape: cube, position: [4, 0, 0.5], yaw: Math.PI / 3 })
+    // Retain one falling body in both runs to match speed-adaptive stepping.
+    for (let i = 0; i < (padded ? 100 : 1); i++) {
+      const position = [30, 30, 30]
+      position[axis] += 3 * i
+      world.createBody({ shape: cube, position })
+    }
+    return world
+  }
+  for (const axis of [0, 1, 2]) {
+    const local = setup(false, axis),
+      full = setup(true, axis)
+    for (let i = 0; i < 40; i++) {
+      for (const world of [local, full]) {
+        if (i === 10) world.bodies[3].enabled = false
+        if (i === 15) {
+          world.bodies[3].enabled = true
+          world.bodies[5].position = [1.35, 0, 0.5]
+          world.bodies[5].yaw = 0.31
+        }
+        if (i === 20) world.bodies[4].velocity = [30, 0, 0]
+        world.step(2)
+      }
+      assert.deepEqual(full.bodies.slice(0, local.bodies.length), local.bodies)
+      assert.deepEqual(full.contacts, local.contacts)
+    }
+  }
+})
+
+test("the broad phase retains near-touching pairs and leaves exact separation to the contact solver", () => {
+  const world = still()
+  for (let i = 0; i < 100; i++) {
+    world.createBody({ shape: cube, position: [i * 4, 0, 0] })
+    world.createBody({ shape: cube, position: [i * 4 + 1 + (i % 2 ? 1.1e-9 : 0.9e-9), 0, 0] })
+  }
+  world.step()
+  assert.equal(world.contacts.length, 50)
+  for (const [i, contact] of world.contacts.entries()) {
+    assert.equal(contact.a, world.bodies[4 * i])
+    assert.equal(contact.b, world.bodies[4 * i + 1])
+  }
+})

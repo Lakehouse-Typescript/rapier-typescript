@@ -116,3 +116,55 @@ export function collide(a: Frame, b: Frame): Hit | undefined {
   if (!axis(a.cos, a.sin) || !axis(-a.sin, a.cos) || !axis(b.cos, b.sin) || !axis(-b.sin, b.cos)) return
   return { normal, penetration: Math.max(depth, 0) }
 }
+
+// Broad phase for large worlds. Axis-aligned intervals are rebuilt after
+// integration, so teleports, adaptive substeps and yaw changes stay visible.
+export class Sweep {
+  private readonly order: number[]
+  private readonly lo: Float64Array
+  private readonly hi: Float64Array
+
+  constructor(private readonly frames: Frame[]) {
+    this.order = frames.map((_, i) => i)
+    this.lo = new Float64Array(frames.length)
+    this.hi = new Float64Array(frames.length)
+  }
+
+  run(visit: (low: number, high: number) => void) {
+    const { frames, order, lo, hi } = this
+    let axis = 0,
+      width = 0
+    for (let d = 0; d < 3; d++) {
+      let min = Infinity,
+        max = -Infinity
+      for (const { body } of frames) {
+        const v = body.position[d]
+        if (v < min) min = v
+        if (v > max) max = v
+      }
+      if (max - min > width) {
+        width = max - min
+        axis = d
+      }
+    }
+    for (let i = 0; i < frames.length; i++) {
+      const frame = frames[i],
+        center = frame.body.position[axis],
+        half = frame.half[axis]
+      // Keep the interval conservative when adding a small extent to a large coordinate.
+      const margin = tolerance + 4 * Number.EPSILON * (Math.abs(center) + half)
+      lo[i] = center - half - margin
+      hi[i] = center + half + margin
+    }
+    order.sort((i, j) => lo[i] - lo[j])
+    for (let i = 0; i < order.length; i++) {
+      const x = order[i],
+        end = hi[x]
+      for (let j = i + 1; j < order.length && lo[order[j]] <= end; j++) {
+        const y = order[j]
+        if (frames[x].body.type !== "dynamic" && frames[y].body.type !== "dynamic") continue
+        visit(Math.min(x, y), Math.max(x, y))
+      }
+    }
+  }
+}
