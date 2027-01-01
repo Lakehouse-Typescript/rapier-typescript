@@ -2,7 +2,7 @@
 
 Simulate bouncing balls, sliding crates and moving platforms in Node.js or a browser. Each 3D body keeps its orientation during a step. This independent TypeScript library runs synchronously and has zero runtime dependencies.
 
-Node.js 20+ · [Quick start](#try-it-locally) · [Next step](#compare-two-collisions) · [Bodies and movement](#bodies-and-movement) · [Reference checks](#reference-checks) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
+Node.js 20+ · [Quick start](#try-it-locally) · [Install from source](#install-from-source) · [Next step](#compare-two-collisions) · [Bodies and movement](#bodies-and-movement) · [Reference checks](#reference-checks) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
 
 ## Try it locally
 
@@ -106,8 +106,20 @@ Keep the initial positions and time step fixed in the crates demo. Change the co
 
 ## Reference checks
 
-Run `npm test` to build the library and run the local checks. To use it in another project, run `npm pack`, then install the archive there with `npm install /path/to/rapier-typescript-0.1.0.tgz`.
+Run `npm test` to build the library and run the local checks. [Install from source](#install-from-source) to use it in another project.
 
 Run `npm run test:reference` to compare seven scenarios against [Rapier](https://rapier.rs/) with rotations locked. The [comparison guide](reference/README.md) gives the measurements and tolerances. The official WebAssembly module runs only in the development check. `npm run test:package` installs the packed library in an isolated project and verifies both Node.js and a browser bundle.
 
 [Apache-2.0](LICENSE)
+
+## Install from source
+
+From the repository root, install this checkout in a temporary project. The last command imports `PhysicsWorld` from the archive and prints its name.
+
+```sh
+npm install
+app=$(mktemp -d)
+npm pack --silent --pack-destination "$app"
+npm --prefix "$app" install "$app"/*.tgz
+(cd "$app" && node --input-type=module -e "import { PhysicsWorld } from 'rapier-typescript'; console.log(PhysicsWorld.name)")
+```

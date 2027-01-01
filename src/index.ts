@@ -1,4 +1,12 @@
-import { RigidBody, checkVector, positive, validateState, type BodyOptions, type Vec3 } from "./body.js"
+import {
+  RigidBody,
+  checkVector,
+  positive,
+  validateState,
+  type BodyOptions,
+  type Shape,
+  type Vec3,
+} from "./body.js"
 import { Frame, Sweep, collide } from "./collision.js"
 import { rayQuery, type RayHit, type RayOptions } from "./ray.js"
 export { RigidBody, type BodyOptions, type BodyType, type Shape, type Vec3 } from "./body.js"
@@ -165,7 +173,7 @@ export class PhysicsWorld {
     return this.latest
   }
 
-  createBody(options: BodyOptions): RigidBody {
+  createBody<S extends Shape>(options: BodyOptions<S>): RigidBody<S> {
     const body = new RigidBody(options)
     this.members.push(body)
     return body

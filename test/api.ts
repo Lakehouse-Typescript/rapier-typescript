@@ -23,6 +23,16 @@ const type: BodyType = "kinematic"
 const desc: BodyOptions = { shape, type, position: [0, 0, 4], enabled: false }
 const box: RigidBody = world.createBody(desc)
 const ball = world.createBody({ shape: { type: "sphere", radius: 0.5 }, mass: 2, restitution: 1 })
+const radius: number = ball.applyImpulse([0, 0, 0]).shape.radius
+const block = new RigidBody({ shape })
+const extents: Readonly<Vec3> = block.shape.halfExtents
+const marked = { type: "sphere", radius, tag: "player" } as const
+const copied = world.createBody({ shape: marked })
+// @ts-expect-error Only the normalized shape is copied.
+void copied.shape.tag
+// @ts-expect-error Sphere shapes only have a radius.
+void ball.shape.halfExtents
+void extents
 const point: Vec3 = box.position
 box.velocity = [0, 0, 1]
 box.enabled = true

@@ -4,9 +4,9 @@ export type Shape =
   | { readonly type: "box"; readonly halfExtents: Readonly<Vec3> }
 export type BodyType = "dynamic" | "fixed" | "kinematic"
 
-export interface BodyOptions {
+export interface BodyOptions<S extends Shape = Shape> {
   type?: BodyType
-  shape: Shape
+  shape: S
   position?: Readonly<Vec3>
   velocity?: Readonly<Vec3>
   /** Fixed rotation in radians about the Z axis. */
@@ -39,6 +39,11 @@ export function checkVector(v: Readonly<Vec3>, label: string): void {
   }
 }
 
+// A copy keeps the shape kind and normalized dimensions, dropping caller metadata.
+type ShapeByType = { [S in Shape as S["type"]]: S }
+type StoredShape<S extends Shape> = ShapeByType[S["type"]]
+
+function copyShape<S extends Shape>(shape: S): StoredShape<S>
 function copyShape(shape: Shape): Shape {
   if (shape?.type === "sphere")
     return Object.freeze({ type: "sphere", radius: positive(shape.radius, "radius") })
@@ -59,9 +64,9 @@ export function validateState(body: RigidBody) {
     throw new RangeError("restitution must be between 0 and 1")
 }
 
-export class RigidBody {
+export class RigidBody<S extends Shape = Shape> {
   readonly type: BodyType
-  readonly shape: Shape
+  readonly shape: StoredShape<S>
   readonly mass: number
   readonly inverseMass: number
   position: Vec3
@@ -71,7 +76,7 @@ export class RigidBody {
   restitution: number
   enabled: boolean
 
-  constructor(options: BodyOptions) {
+  constructor(options: BodyOptions<S>) {
     this.type = options.type ?? "dynamic"
     if (!["dynamic", "fixed", "kinematic"].includes(this.type)) throw new TypeError("Unknown body type")
     this.shape = copyShape(options.shape)

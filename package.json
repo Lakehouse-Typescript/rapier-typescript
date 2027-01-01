@@ -2,6 +2,14 @@
   "name": "rapier-typescript",
   "version": "0.1.0",
   "description": "Simulate fixed-orientation 3D rigid bodies, collisions, friction and impulses in Node.js or a browser.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Lakehouse-Typescript/rapier-typescript.git"
+  },
+  "homepage": "https://github.com/Lakehouse-Typescript/rapier-typescript#readme",
+  "bugs": {
+    "url": "https://github.com/Lakehouse-Typescript/rapier-typescript/issues"
+  },
   "type": "module",
   "sideEffects": false,
   "license": "Apache-2.0",
