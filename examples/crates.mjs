@@ -1,3 +1,5 @@
+// Run `npm run demo` from the repository root.
+
 import { PhysicsWorld } from "rapier-typescript"
 
 const world = new PhysicsWorld({ timestep: 1 / 120 })

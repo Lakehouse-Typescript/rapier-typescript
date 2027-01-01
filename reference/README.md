@@ -1,5 +1,7 @@
 # Compare trajectories with Rapier
 
+[Project overview](../README.md) · [Quick start](../README.md#try-it-locally)
+
 Run the comparison from the source checkout.
 
 ```sh

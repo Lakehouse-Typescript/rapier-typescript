@@ -2,7 +2,7 @@
 
 Simulate bouncing balls, sliding crates and moving platforms in Node.js or a browser. Each 3D body keeps its orientation during a step. This independent TypeScript library runs synchronously and has zero runtime dependencies.
 
-Node.js 20+ · [Quick start](#try-it-locally) · [Install from source](#install-from-source) · [Next step](#compare-two-collisions) · [Bodies and movement](#bodies-and-movement) · [Reference checks](#reference-checks) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
+Node.js 20+ · [Quick start](#try-it-locally) · [Install from source](#install-from-source) · [Compare two collisions](#compare-two-collisions) · [Bodies and movement](#bodies-and-movement) · [Reference checks](#reference-checks) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
 
 ## Try it locally
 
@@ -114,7 +114,7 @@ Run `npm run test:reference` to compare seven scenarios against [Rapier](https:/
 
 ## Install from source
 
-From the repository root, install this checkout in a temporary project. The last command imports `PhysicsWorld` from the archive and prints its name.
+Run these commands from the repository root to test the package in a temporary project. The final command prints `PhysicsWorld`, confirming that the installed package exports it.
 
 ```sh
 npm install
