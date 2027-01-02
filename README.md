@@ -1,4 +1,4 @@
-# Rapier TypeScript
+# Rapier TypeScript - Simulate 3D collisions, friction and rigid body motion
 
 Simulate bouncing balls, sliding crates and moving platforms in Node.js or a browser. Each 3D body keeps its orientation during a step. This independent TypeScript library runs synchronously and has zero runtime dependencies.
 
